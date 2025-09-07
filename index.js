@@ -1,6 +1,9 @@
 var express = require('express');
 var cors = require('cors');
 require('dotenv').config()
+const multer  = require('multer');
+const path = require('path');
+const upload = multer({ dest: 'uploads/' })
 
 var app = express();
 
@@ -10,9 +13,21 @@ app.use('/public', express.static(process.cwd() + '/public'));
 app.get('/', function (req, res) {
   res.sendFile(process.cwd() + '/views/index.html');
 });
+app.post('/api/fileanalyse', upload.single('upfile'), (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ error: 'No file uploaded' });
+  }
 
+  const filePath = path.join(__dirname, 'uploads', req.file.filename);
+  const fileSize = req.file.size;
 
-
+  res.json({
+    name: req.file.originalname,
+    type: req.file.mimetype,
+    size: fileSize,
+    
+  });
+});
 
 const port = process.env.PORT || 3000;
 app.listen(port, function () {
